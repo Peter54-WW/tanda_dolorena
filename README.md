@@ -41,6 +41,9 @@ Evidencia del ciclo TDD
 
 Las pruebas de test/ se escribieron antes que el código. flutter test falla porque lib/modelos/... y lib/logica/... todavía no existen.
 
+![](capturas/error_01_rojo_no_compila.png)
+
+
 
 2. Error real atrapado por una prueba.
 
