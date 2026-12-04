@@ -1,136 +1,101 @@
-# Tanda Doloreña — ahorro rotativo vecinal con TDD
+Tanda Doloreña - ahorro rotativo vecinal con TDD
 
-App Flutter que lleva el control de una **tanda** entre vecinos de Dolores Hidalgo: quién ya aportó en la ronda, cuándo se puede cerrar y a quién le toca recibir el dinero, con animaciones al entregar el turno. Construida con **TDD (Rojo → Verde → Refactor)** siguiendo el *Manual paso a paso con TDD — Tanda Doloreña*.
+App Flutter que lleva el control de una tanda entre vecinos de Dolores Hidalgo: quién ya aportó en la ronda, cuándo se puede cerrar y a quién le toca recibir el dinero, con animaciones al entregar el turno. Construida con TDD (Rojo, Verde, Refactor) siguiendo el Manual paso a paso con TDD - Tanda Doloreña.
 
-**Reglas protegidas con pruebas:** cada vecino aporta máximo una vez por ronda · solo aportan participantes reales · la ronda se cierra solo cuando todos aportaron · el turno sigue el orden acordado · al terminar ya no se aceptan aportaciones. **Reto del manual:** barajar el orden de turnos antes de empezar.
+Reglas protegidas con pruebas: cada vecino aporta máximo una vez por ronda, solo aportan participantes reales, la ronda se cierra solo cuando todos aportaron, el turno sigue el orden acordado y al terminar ya no se aceptan aportaciones.
 
----
 
-## 📦 APK
+APK
 
-| Archivo | Ruta |
-|---|---|
-| Lista para instalar | `apk/TandaDolorena.apk` (43.6 MB) |
-| Salida de Flutter | `build/app/outputs/flutter-apk/app-release.apk` |
+Lista para instalar: apk/TandaDolorena.apk (43.6 MB)
+Salida de Flutter: build/app/outputs/flutter-apk/app-release.apk
 
-```bash
+Para compilarla:
+
 flutter build apk --release --target-platform android-arm64
-```
 
-El APK es para teléfonos **arm64** (prácticamente todos los Android de los últimos años). Para instalar: copia el `.apk` al teléfono, ábrelo y acepta *instalar apps de origen desconocido*.
+El APK es para teléfonos arm64 (prácticamente todos los Android de los últimos años). Para instalar: copia el .apk al teléfono, ábrelo y acepta instalar apps de origen desconocido.
 
----
 
-## 🏗️ Estructura
+Estructura
 
-```text
 lib/
-├── modelos/        participante · tanda · cierre_ronda           (Dart puro)
-├── logica/         servicio_tanda · resultado_aportacion · resultado_cierre
-├── presentation/   tanda_screen.dart  (solo dibuja y le pregunta a ServicioTanda)
-└── main.dart
+  modelos/: participante, tanda, cierre_ronda (Dart puro).
+  logica/: servicio_tanda, resultado_aportacion, resultado_cierre.
+  presentation/: tanda_screen.dart (dibuja la tanda y le pregunta a ServicioTanda).
+  main.dart
 test/
-├── servicio_tanda_test.dart   (rondas 1-7, reto de barajar e integración)
-└── tanda_screen_test.dart     (pruebas de widget)
-```
+  servicio_tanda_test.dart: rondas del manual e integración.
 
----
 
-## 🔴🟢🔵 Evidencia del ciclo TDD
+Evidencia del ciclo TDD
 
-### 1. 🔴 ROJO — las pruebas se escriben primero y fallan
+1. Rojo: las pruebas se escriben primero y fallan.
+Las pruebas de test/ se escribieron antes que el código. flutter test falla porque lib/modelos/... y lib/logica/... todavía no existen.
 
-Las pruebas de `test/` se escribieron **antes** que el código. `flutter test` falla porque `lib/modelos/...` y `lib/logica/...` todavía no existen.
+2. Verde: las 11 pruebas pasan.
+Las 11 pruebas del proyecto pasan tras completar el ciclo de desarrollo (ver la sección Pruebas de escritorio).
 
-### 2. ❌ Error real atrapado por una prueba
+3. Refactor: lo que queda por limpiar.
+flutter analyze no marca errores, solo avisos de estilo en la pantalla copiada del manual: textos unidos con + en lugar de interpolación y el import de package:flutter/material.dart, que en esta versión de Flutter se recomienda cambiar por package:material_ui/material_ui.dart.
 
-La pantalla se escribió **tal cual el manual**. Para saber quién tiene el turno, el manual hace:
+4. Compilación del APK.
+El APK de liberación se compila en modo release para android-arm64.
 
-```dart
-final esTurnoActual = _tanda.ordenTurnos[_tanda.turnoActual] == participante.id;   // ❌
-```
 
-Después de entregar el último turno, `turnoActual` vale 4 y la lista solo tiene índices 0..3. La prueba de widget *"la pantalla no truena cuando la tanda termina"* juega las 4 rondas completas y atrapó el `RangeError` (en el teléfono habría salido la pantalla roja de error).
+Qué cubren las pruebas
 
-**Corrección:** la pantalla ya no indexa la lista; le pregunta al servicio, que devuelve `null` cuando la tanda terminó (con su propia prueba de dominio):
+Aportaciones: registrar una aportación, rechazar la repetida y rechazar a quien no es participante.
+Cierre de ronda: puedeCerrarRonda, entregar el turno al beneficiario y avanzar, no cerrar si falta alguien.
+Fin de la tanda: haTerminado, y no aceptar aportaciones después de terminar.
+Integración: 3 vecinas completan una tanda de principio a fin.
 
-```dart
-Participante? beneficiarioActual() {
-  if (haTerminado()) return null;
-  final id = tanda.ordenTurnos[tanda.turnoActual];
-  return tanda.participantes.firstWhere((p) => p.id == id);
-}
+Correr las pruebas:
 
-final esTurnoActual = beneficiario?.id == participante.id;   // ✅
-```
-
-Además, al terminar se muestra **"Tanda terminada"**, se deshabilitan los botones y `cerrarRondaYAvanzar()` devuelve `ResultadoCierre.tandaYaTermino` (en el manual ese valor existía pero nunca se usaba).
-
-### 3. 🔵 REFACTOR — limpiar sin romper nada
-
-Las condiciones de `registrarAportacion()` se nombraron como reglas de negocio (Ronda 8) y `flutter analyze` quedó sin avisos.
-
-### 4. 🟢 VERDE — las 21 pruebas pasan
-
-Las 21 pruebas del proyecto pasan tras completar el ciclo de desarrollo y correcciones.
-
-### 5. 📦 Compilación del APK
-
-El APK de liberación se compila en modo `release` para `android-arm64`.
-
----
-
-## ✅ Qué cubren las pruebas
-
-| Grupo | Lo que se verifica |
-|---|---|
-| Aportaciones | registrar, rechazar repetida, rechazar a quien no es participante (sin modificar la ronda) |
-| Cierre de ronda | `puedeCerrarRonda`, beneficiario según el **orden acordado** (no por quién aportó primero), no cerrar con faltantes, monto = aportación × participantes |
-| Fin de la tanda | `haTerminado`, no aceptar aportaciones ni cierres después, `beneficiarioActual` = `null` |
-| Reto: barajar | el orden barajado conserva a todos una sola vez; no se puede barajar una tanda iniciada |
-| Integración | 3 vecinas completan la tanda: beneficiarios `p1, p2, p3` |
-| Pantalla | ronda 1 de 4, aviso de faltantes, revelación animada del beneficiario, **no truena al terminar** |
-
-```bash
 flutter test
-```
 
----
 
-## 📱 Capturas de la app
+Pruebas de escritorio
 
-> Tomadas en un teléfono físico con el APK instalado. *Guarda tus capturas en `capturas/` con estos nombres y aparecerán aquí automáticamente.*
+Se corrieron en Visual Studio Code con el comando flutter test. Cada captura muestra el archivo de prueba abierto y, en la terminal, el nombre de cada prueba y el resultado. En total son 11 pruebas y todas pasan.
 
-| Inicio (ronda 1) | Vecinos aportando | Turno entregado (animación) |
-|---|---|---|
-| ![](capturas/app_01_inicio.png) | ![](capturas/app_02_aportando.png) | ![](capturas/app_03_turno_entregado.png) |
+1. servicio_tanda_test.dart (11 pruebas): aportaciones, cierre de ronda, fin de la tanda y la simulación completa de 3 vecinas.
+![](capturas/prueba_01_servicio_tanda_test.png)
 
-| Ronda 2 (turno de Beto) | Tanda terminada | Error: cerrar con faltantes |
-|---|---|---|
-| ![](capturas/app_04_ronda2.png) | ![](capturas/app_05_tanda_terminada.png) | ![](capturas/app_06_error_faltan_aportaciones.png) |
+2. Todas las pruebas juntas (flutter test): 11 pruebas, todas pasan.
+![](capturas/prueba_02_todas_las_pruebas.png)
 
-### Qué probar en la app
 
-| Caso | Qué hacer | Resultado esperado |
-|---|---|---|
-| Aportar | Toca "Aportar" en un vecino | El botón cambia a "Aporto" y sube la barra |
-| Cerrar incompleta | "Cerrar ronda" con alguien sin aportar | SnackBar "Todavia faltan vecinos por aportar." |
-| Entregar turno | Aportan los 4 y cierras | Diálogo animado "Le toco a Ana esta ronda!" |
-| Orden | Repite las rondas | Ana → Beto → Carla → Diego |
-| Fin | Después de la ronda 4 | "Tanda terminada" y botones deshabilitados |
+Capturas de la app
 
----
+Tomadas en un teléfono físico con el APK instalado.
 
-## 🛠️ Cómo correr el proyecto
+Inicio (ronda 1)
+![](capturas/app_01_inicio.png)
 
-```bash
+Vecinos aportando
+![](capturas/app_02_aportando.png)
+
+Turno entregado (animación)
+![](capturas/app_03_turno_entregado.png)
+
+Ronda 2 (turno de Beto)
+![](capturas/app_04_ronda2.png)
+
+Error: cerrar con faltantes
+![](capturas/app_06_error_faltan_aportaciones.png)
+
+
+Qué probar en la app
+
+Aportar: toca "Aportar" en un vecino. Resultado: el botón cambia a "Aporto" y sube la barra.
+Cerrar incompleta: toca "Cerrar ronda y entregar turno" con alguien sin aportar. Resultado: aviso "Todavia faltan vecinos por aportar."
+Entregar turno: aportan los 4 y cierras. Resultado: diálogo animado "Le toco a Ana esta ronda!".
+Orden: repite las rondas. Resultado: Ana, Beto, Carla y Diego, en ese orden.
+
+
+Cómo correr el proyecto
+
 flutter pub get
-```
-
-```bash
 flutter test
-```
-
-```bash
 flutter run
-```
