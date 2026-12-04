@@ -4,8 +4,6 @@ App Flutter que lleva el control de una tanda entre vecinos de Dolores Hidalgo: 
 
 Reglas protegidas con pruebas: cada vecino aporta máximo una vez por ronda, solo aportan participantes reales, la ronda se cierra solo cuando todos aportaron, el turno sigue el orden acordado y al terminar ya no se aceptan aportaciones.
 
-Reto del manual: barajar el orden de turnos antes de empezar.
-
 
 APK
 
@@ -26,13 +24,11 @@ lib/modelos/: participante, tanda, cierre_ronda (Dart puro).
 
 lib/logica/: servicio_tanda, resultado_aportacion, resultado_cierre.
 
-lib/presentation/: tanda_screen.dart (solo dibuja y le pregunta a ServicioTanda).
+lib/presentation/: tanda_screen.dart (dibuja la tanda y le pregunta a ServicioTanda).
 
 lib/main.dart: el arranque de la app.
 
-test/servicio_tanda_test.dart: rondas 1 a 7, reto de barajar e integración.
-
-test/tanda_screen_test.dart: pruebas de widget.
+test/servicio_tanda_test.dart: rondas del manual e integración.
 
 
 Evidencia del ciclo TDD
@@ -41,108 +37,56 @@ Evidencia del ciclo TDD
 
 Las pruebas de test/ se escribieron antes que el código. flutter test falla porque lib/modelos/... y lib/logica/... todavía no existen.
 
-![](capturas/01_rojo_no_compila.png)
+2. Verde: las 11 pruebas pasan.
 
-2. Error real atrapado por una prueba.
+Las 11 pruebas del proyecto pasan tras completar el ciclo de desarrollo (ver la sección Pruebas de escritorio).
 
-La pantalla se escribió tal cual el manual. Para saber quién tiene el turno, el manual hace:
+3. Refactor: lo que queda por limpiar.
 
-final esTurnoActual = _tanda.ordenTurnos[_tanda.turnoActual] == participante.id;
+flutter analyze no marca errores, solo avisos de estilo en la pantalla copiada del manual: textos unidos con + en lugar de interpolación y el import de package:flutter/material.dart, que en esta versión de Flutter se recomienda cambiar por package:material_ui/material_ui.dart.
 
-Después de entregar el último turno, turnoActual vale 4 y la lista solo tiene índices 0 a 3. La prueba de widget "la pantalla no truena cuando la tanda termina" juega las 4 rondas completas y atrapó el RangeError (en el teléfono habría salido la pantalla roja de error).
-
-![](capturas/02_error_rangeerror.png)
-
-Corrección: la pantalla ya no indexa la lista; le pregunta al servicio, que devuelve null cuando la tanda terminó (con su propia prueba de dominio):
-
-Participante? beneficiarioActual() {
-  if (haTerminado()) return null;
-  final id = tanda.ordenTurnos[tanda.turnoActual];
-  return tanda.participantes.firstWhere((p) => p.id == id);
-}
-
-final esTurnoActual = beneficiario?.id == participante.id;
-
-Además, al terminar se muestra "Tanda terminada", se deshabilitan los botones y cerrarRondaYAvanzar() devuelve ResultadoCierre.tandaYaTermino (en el manual ese valor existía pero nunca se usaba).
-
-3. Refactor: limpiar sin romper nada.
-
-Las condiciones de registrarAportacion() se nombraron como reglas de negocio (Ronda 8) y flutter analyze quedó sin avisos.
-
-![](capturas/04_analyze_limpio.png)
-
-4. Verde: las 21 pruebas pasan.
-
-Las 21 pruebas del proyecto pasan tras completar el ciclo de desarrollo y correcciones.
-
-![](capturas/05_verde_pruebas.png)
-
-5. Compilación del APK.
+4. Compilación del APK.
 
 El APK de liberación se compila en modo release para android-arm64.
-
-![](capturas/06_build_apk.png)
 
 
 Qué cubren las pruebas
 
-Aportaciones: registrar, rechazar la repetida, rechazar a quien no es participante (sin modificar la ronda).
+Aportaciones: registrar una aportación, rechazar la repetida y rechazar a quien no es participante.
 
-Cierre de ronda: puedeCerrarRonda, beneficiario según el orden acordado (no por quién aportó primero), no cerrar con faltantes, monto = aportación por número de participantes.
+Cierre de ronda: puedeCerrarRonda, entregar el turno al beneficiario y avanzar, no cerrar si falta alguien.
 
-Fin de la tanda: haTerminado, no aceptar aportaciones ni cierres después, beneficiarioActual = null.
+Fin de la tanda: haTerminado, y no aceptar aportaciones después de terminar.
 
-Reto barajar: el orden barajado conserva a todos una sola vez; no se puede barajar una tanda iniciada.
-
-Integración: 3 vecinas completan la tanda; beneficiarios p1, p2, p3.
-
-Pantalla: ronda 1 de 4, aviso de faltantes, revelación animada del beneficiario, no truena al terminar.
+Integración: 3 vecinas completan una tanda de principio a fin.
 
 Correr las pruebas:
 
 flutter test
 
 
-Capturas de la app
+Pruebas de escritorio
 
-Tomadas en un teléfono físico con el APK instalado.
+Se corrieron en Visual Studio Code con el comando flutter test. Cada captura muestra el archivo de prueba abierto y, en la terminal, el nombre de cada prueba y el resultado. En total son 11 pruebas y todas pasan.
 
-Vecinos aportando
+1. servicio_tanda_test.dart (11 pruebas): aportaciones, cierre de ronda, fin de la tanda y la simulación completa de 3 vecinas.
 
-![](capturas/app_02_aportando.png)
+![](capturas/01_servicio_tanda_test.png)
 
-Vecinos aportando (3 de 4)
+2. Todas las pruebas juntas (flutter test): 11 pruebas, todas pasan.
 
-![](capturas/app_02_aportando_alt_3de4.png)
-
-Turno entregado (animación)
-
-![](capturas/app_03_turno_entregado.png)
-
-Ronda 2 (turno de Beto)
-
-![](capturas/app_04_ronda2.png)
-
-Tanda terminada
-
-![](capturas/app_05_tanda_terminada.png)
-
-Error: cerrar con faltantes
-
-![](capturas/app_06_error_faltan_aportaciones.png)
+![](capturas/02_todas_las_pruebas.png)
 
 
 Qué probar en la app
 
 Aportar: toca "Aportar" en un vecino. Resultado: el botón cambia a "Aporto" y sube la barra.
 
-Cerrar incompleta: toca "Cerrar ronda" con alguien sin aportar. Resultado: aviso "Todavia faltan vecinos por aportar."
+Cerrar incompleta: toca "Cerrar ronda y entregar turno" con alguien sin aportar. Resultado: aviso "Todavia faltan vecinos por aportar."
 
 Entregar turno: aportan los 4 y cierras. Resultado: diálogo animado "Le toco a Ana esta ronda!".
 
 Orden: repite las rondas. Resultado: Ana, Beto, Carla y Diego, en ese orden.
-
-Fin: después de la ronda 4. Resultado: "Tanda terminada" y botones deshabilitados.
 
 
 Cómo correr el proyecto
