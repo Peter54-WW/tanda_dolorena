@@ -8,6 +8,7 @@ Reglas protegidas con pruebas: cada vecino aporta máximo una vez por ronda, sol
 APK
 
 Lista para instalar: apk/TandaDolorena.apk (43.6 MB)
+
 Salida de Flutter: build/app/outputs/flutter-apk/app-release.apk
 
 Para compilarla:
@@ -19,35 +20,44 @@ El APK es para teléfonos arm64 (prácticamente todos los Android de los último
 
 Estructura
 
-lib/
-  modelos/: participante, tanda, cierre_ronda (Dart puro).
-  logica/: servicio_tanda, resultado_aportacion, resultado_cierre.
-  presentation/: tanda_screen.dart (dibuja la tanda y le pregunta a ServicioTanda).
-  main.dart
-test/
-  servicio_tanda_test.dart: rondas del manual e integración.
+lib/modelos/: participante, tanda, cierre_ronda (Dart puro).
+
+lib/logica/: servicio_tanda, resultado_aportacion, resultado_cierre.
+
+lib/presentation/: tanda_screen.dart (dibuja la tanda y le pregunta a ServicioTanda).
+
+lib/main.dart: el arranque de la app.
+
+test/servicio_tanda_test.dart: rondas del manual e integración.
 
 
 Evidencia del ciclo TDD
 
 1. Rojo: las pruebas se escriben primero y fallan.
+
 Las pruebas de test/ se escribieron antes que el código. flutter test falla porque lib/modelos/... y lib/logica/... todavía no existen.
 
 2. Verde: las 11 pruebas pasan.
+
 Las 11 pruebas del proyecto pasan tras completar el ciclo de desarrollo (ver la sección Pruebas de escritorio).
 
 3. Refactor: lo que queda por limpiar.
+
 flutter analyze no marca errores, solo avisos de estilo en la pantalla copiada del manual: textos unidos con + en lugar de interpolación y el import de package:flutter/material.dart, que en esta versión de Flutter se recomienda cambiar por package:material_ui/material_ui.dart.
 
 4. Compilación del APK.
+
 El APK de liberación se compila en modo release para android-arm64.
 
 
 Qué cubren las pruebas
 
 Aportaciones: registrar una aportación, rechazar la repetida y rechazar a quien no es participante.
+
 Cierre de ronda: puedeCerrarRonda, entregar el turno al beneficiario y avanzar, no cerrar si falta alguien.
+
 Fin de la tanda: haTerminado, y no aceptar aportaciones después de terminar.
+
 Integración: 3 vecinas completan una tanda de principio a fin.
 
 Correr las pruebas:
@@ -96,13 +106,18 @@ Error: cerrar con faltantes
 Qué probar en la app
 
 Aportar: toca "Aportar" en un vecino. Resultado: el botón cambia a "Aporto" y sube la barra.
+
 Cerrar incompleta: toca "Cerrar ronda y entregar turno" con alguien sin aportar. Resultado: aviso "Todavia faltan vecinos por aportar."
+
 Entregar turno: aportan los 4 y cierras. Resultado: diálogo animado "Le toco a Ana esta ronda!".
+
 Orden: repite las rondas. Resultado: Ana, Beto, Carla y Diego, en ese orden.
 
 
 Cómo correr el proyecto
 
 flutter pub get
+
 flutter test
+
 flutter run
