@@ -60,9 +60,11 @@ Pruebas de escritorio
 Se corrieron en Visual Studio Code con el comando flutter test. Cada captura muestra el archivo de prueba abierto y, en la terminal, el nombre de cada prueba y el resultado. En total son 11 pruebas y todas pasan.
 
 1. servicio_tanda_test.dart (11 pruebas): aportaciones, cierre de ronda, fin de la tanda y la simulación completa de 3 vecinas.
+
 ![](capturas/prueba_01_servicio_tanda_test.png)
 
 2. Todas las pruebas juntas (flutter test): 11 pruebas, todas pasan.
+
 ![](capturas/prueba_02_todas_las_pruebas.png)
 
 
@@ -71,18 +73,23 @@ Capturas de la app
 Tomadas en un teléfono físico con el APK instalado.
 
 Inicio (ronda 1)
+
 ![](capturas/app_01_inicio.png)
 
 Vecinos aportando
+
 ![](capturas/app_02_aportando.png)
 
 Turno entregado (animación)
+
 ![](capturas/app_03_turno_entregado.png)
 
 Ronda 2 (turno de Beto)
+
 ![](capturas/app_04_ronda2.png)
 
 Error: cerrar con faltantes
+
 ![](capturas/app_06_error_faltan_aportaciones.png)
 
 
