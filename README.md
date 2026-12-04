@@ -110,6 +110,35 @@ Se corrieron en Visual Studio Code con el comando flutter test. Cada captura mue
 ![](capturas/02_todas_las_pruebas.png)
 
 
+Capturas de la app
+
+Tomadas en un teléfono físico con el APK instalado.
+
+Vecinos aportando
+
+![](capturas/app_02_aportando.png)
+
+Vecinos aportando (3 de 4)
+
+![](capturas/app_02_aportando_alt_3de4.png)
+
+Turno entregado (animación)
+
+![](capturas/app_03_turno_entregado.png)
+
+Ronda 2 (turno de Beto)
+
+![](capturas/app_04_ronda2.png)
+
+Tanda terminada
+
+![](capturas/app_05_tanda_terminada.png)
+
+Error: cerrar con faltantes
+
+![](capturas/app_06_error_faltan_aportaciones.png)
+
+
 Qué probar en la app
 
 Aportar: toca "Aportar" en un vecino. Resultado: el botón cambia a "Aporto" y sube la barra.
